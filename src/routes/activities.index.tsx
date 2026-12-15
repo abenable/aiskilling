@@ -37,7 +37,7 @@ function ActivitiesPage() {
         <span className="studio-wash tone-violet" />
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <p className="font-display text-sm font-semibold tracking-[0.14em] text-accent uppercase">{site.name}</p>
-          <h1 className="mt-3 text-display-xl">
+          <h1 className="mt-3 max-w-4xl text-display-xl">
             <Words text="Ways to learn" />
           </h1>
           <p className="mt-5 max-w-xl text-lg text-ink-muted animate-[fade-up_1s_var(--ease-out-expo)_0.25s_both]">

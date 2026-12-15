@@ -39,7 +39,7 @@ export function Hero() {
             <Words text="Hands-on AI skills for the work you already do." delay={0.2} />
           </span>
         </h1>
-        <p className="mt-5 max-w-md text-lg leading-relaxed text-surface-1/72 animate-[fade-up_1s_var(--ease-out-expo)_0.55s_both] md:text-xl">
+        <p className="mt-5 max-w-md text-lg leading-relaxed text-surface-1/88 animate-[fade-up_1s_var(--ease-out-expo)_0.55s_both] md:text-xl">
           Workshops, meetups and bootcamps in Kampala and across Africa — real tools, real tasks, people learning beside you.
         </p>
         <div className="mt-9 flex flex-wrap gap-3 animate-[fade-up_1s_var(--ease-out-expo)_0.7s_both]">

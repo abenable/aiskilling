@@ -80,8 +80,13 @@ function JoinPage() {
       <div className="mx-auto grid max-w-7xl items-start gap-12 px-5 md:px-8 lg:grid-cols-12">
         <div className="lg:sticky lg:top-28 lg:col-span-5">
           <p className="font-display text-sm font-semibold tracking-[0.14em] text-accent uppercase">{site.name}</p>
-          <h1 className="mt-3 text-display-xl">
-            <Words text="Join the community" />
+          <h1 className="mt-3 text-display-lg lg:text-[clamp(2.4rem,3.8vw,3.6rem)]">
+            <span className="block">
+              <Words text="Join the" />
+            </span>
+            <span className="block">
+              <Words text="community" delay={0.18} />
+            </span>
           </h1>
           <p className="mt-5 max-w-md text-lg text-ink-muted animate-[fade-up_1s_var(--ease-out-expo)_0.25s_both]">
             Tell us a little about you. We’ll share sessions that match what you want to learn.
