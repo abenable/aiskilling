@@ -1,16 +1,16 @@
 import { createLink } from '@tanstack/react-router'
-import { ArrowUpRight } from '@phosphor-icons/react'
+import { ArrowRight } from '@phosphor-icons/react'
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
-import type { ComponentPropsWithRef, PointerEvent, ReactNode } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 
 export const easeOutExpo = [0.16, 1, 0.3, 1] as const
 
-/** Fade-up with a blur settle as the block scrolls into view (below-the-fold content only). */
+/** Fade-up as the block scrolls into view (below-the-fold content only). */
 export function Reveal({
   children,
   className,
   delay = 0,
-  y = 32,
+  y = 28,
 }: {
   children: ReactNode
   className?: string
@@ -20,10 +20,10 @@ export function Reveal({
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y, filter: 'blur(8px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.9, delay, ease: easeOutExpo }}
+      transition={{ duration: 0.85, delay, ease: easeOutExpo }}
     >
       {children}
     </motion.div>
@@ -31,11 +31,11 @@ export function Reveal({
 }
 
 /** Headline that rises in word by word. Pure CSS so it paints before hydration. */
-export function Words({ text, delay = 0, step = 0.07 }: { text: string; delay?: number; step?: number }) {
+export function Words({ text, delay = 0, step = 0.06 }: { text: string; delay?: number; step?: number }) {
   return text.split(' ').map((w, i) => (
-    <span key={i} className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-top">
+    <span key={i} className="inline-block overflow-hidden pb-[0.1em] -mb-[0.1em] align-top">
       <span
-        className="inline-block animate-[word-in_1.1s_var(--ease-out-expo)_both]"
+        className="inline-block animate-[word-in_1s_var(--ease-out-expo)_both]"
         style={{ animationDelay: `${delay + i * step}s` }}
       >
         {w}
@@ -45,13 +45,13 @@ export function Words({ text, delay = 0, step = 0.07 }: { text: string; delay?: 
   ))
 }
 
-/** Pulls its child toward the cursor on fine pointers. Motion values only, no re-renders. */
-export function Magnetic({ children, strength = 0.25 }: { children: ReactNode; strength?: number }) {
+/** Soft pull toward the cursor on fine pointers. */
+export function Magnetic({ children, strength = 0.18 }: { children: ReactNode; strength?: number }) {
   const reduce = useReducedMotion()
   const x = useMotionValue(0)
   const y = useMotionValue(0)
-  const sx = useSpring(x, { stiffness: 220, damping: 16, mass: 0.4 })
-  const sy = useSpring(y, { stiffness: 220, damping: 16, mass: 0.4 })
+  const sx = useSpring(x, { stiffness: 240, damping: 18, mass: 0.35 })
+  const sy = useSpring(y, { stiffness: 240, damping: 18, mass: 0.35 })
   return (
     <motion.span
       className="inline-flex"
@@ -73,12 +73,9 @@ export function Magnetic({ children, strength = 0.25 }: { children: ReactNode; s
 }
 
 const ctaStyles = {
-  primary: 'bg-ink text-canvas shadow-[0_8px_30px_-8px_rgb(255_255_255/0.35)]',
-  ghost: 'bg-white/[0.06] text-ink ring-1 ring-inset ring-white/12 backdrop-blur-md hover:bg-white/[0.1]',
-}
-const ctaIcon = {
-  primary: 'bg-canvas text-ink',
-  ghost: 'bg-white/10 text-ink',
+  primary: 'bg-accent text-surface-1 hover:bg-ink',
+  ghost: 'bg-transparent text-ink ring-1 ring-inset ring-ink/20 hover:bg-ink/5',
+  light: 'bg-surface-1 text-ink hover:bg-canvas',
 }
 
 /** The CTA look as a plain anchor, for external and mailto links. */
@@ -92,25 +89,14 @@ export function CtaAnchor({
     <Magnetic>
       <a
         {...props}
-        className={`group inline-flex items-center gap-3 rounded-full py-1.5 pr-1.5 pl-6 text-[15px] font-medium whitespace-nowrap transition-[scale,background-color] duration-300 ease-out-expo active:scale-[0.96] ${ctaStyles[variant]} ${className}`}
+        className={`group inline-flex items-center gap-2.5 rounded-[6px] px-5 py-3 text-[15px] font-display font-semibold tracking-[-0.02em] whitespace-nowrap transition-[background-color,color,transform] duration-300 ease-out-expo active:scale-[0.98] ${ctaStyles[variant]} ${className}`}
       >
         {children}
-        <span
-          className={`grid size-9 place-items-center rounded-full transition-transform duration-500 ease-spring group-hover:translate-x-0.5 group-hover:-translate-y-px group-hover:scale-105 ${ctaIcon[variant]}`}
-        >
-          <ArrowUpRight size={16} weight="bold" className="transition-transform duration-500 ease-spring group-hover:rotate-45" />
-        </span>
+        <ArrowRight size={16} weight="bold" className="transition-transform duration-300 ease-spring group-hover:translate-x-1" />
       </a>
     </Magnetic>
   )
 }
 
-/** Pill CTA with a nested arrow "island". Typed like a router Link. */
+/** Rectangular CTA. Typed like a router Link. */
 export const Cta = createLink(CtaAnchor)
-
-/** Feeds the cursor position into a .spotlight element's CSS vars. */
-export function spotlight(e: PointerEvent<HTMLElement>) {
-  const r = e.currentTarget.getBoundingClientRect()
-  e.currentTarget.style.setProperty('--x', `${e.clientX - r.left}px`)
-  e.currentTarget.style.setProperty('--y', `${e.clientY - r.top}px`)
-}

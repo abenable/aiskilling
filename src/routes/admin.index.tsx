@@ -45,9 +45,9 @@ function AdminPage() {
   return (
     <Shell count={rows.length} search={search} emails={rows.map((r) => r.email)}>
       {rows.length ? (
-        <div className="overflow-x-auto rounded-card bg-surface-1 shadow-[inset_0_1px_1px_rgb(255_255_255/0.08)]">
+        <div className="overflow-x-auto rounded-card bg-surface-1 ">
           <table className="w-full min-w-[60rem] text-left text-sm">
-            <thead className="border-b border-white/[0.08] text-ink-muted">
+            <thead className="border-b border-ink/10 text-ink-muted">
               <tr>
                 {columns.map((c) =>
                   c.sort ? (
@@ -63,11 +63,11 @@ function AdminPage() {
             <tbody>
               {rows.map((r) => (
                 // layout: rows glide to their new positions when the sort changes.
-                <motion.tr key={r.id} layout transition={{ duration: 0.5, ease: easeOutExpo }} className="border-b border-white/[0.06] align-top last:border-0">
+                <motion.tr key={r.id} layout transition={{ duration: 0.5, ease: easeOutExpo }} className="border-b border-ink/8 align-top last:border-0">
                   <td className="px-4 py-3.5 font-medium">{r.name}</td>
                   <td className="px-4 py-3.5">
                     <div className="flex items-center gap-2">
-                      <a href={`mailto:${r.email}`} className="text-ink underline decoration-white/25 underline-offset-4 hover:decoration-white">
+                      <a href={`mailto:${r.email}`} className="text-ink underline decoration-ink/25 underline-offset-4 hover:decoration-ink">
                         {r.email}
                       </a>
                       <button
@@ -75,7 +75,7 @@ function AdminPage() {
                         onClick={() => setCompose({ id: r.id, name: r.name, email: r.email })}
                         aria-label={`Email ${r.name}`}
                         title={`Email ${r.name}`}
-                        className="inline-flex shrink-0 items-center rounded-full bg-white/[0.07] p-1.5 ring-1 ring-white/10 transition-[background-color,scale] duration-300 ease-out-expo hover:bg-white/[0.12] active:scale-[0.94]"
+                        className="inline-flex shrink-0 items-center bg-ink/6 p-1.5 ring-1 ring-ink/12 transition-[background-color,scale] duration-300 ease-out-expo hover:bg-ink/10 active:scale-[0.94]"
                       >
                         <EnvelopeSimple size={13} weight="bold" />
                       </button>
@@ -91,7 +91,7 @@ function AdminPage() {
           </table>
         </div>
       ) : (
-        <div className="rounded-card bg-surface-1 px-6 py-16 text-center shadow-[inset_0_1px_1px_rgb(255_255_255/0.08)]">
+        <div className="rounded-card bg-surface-1 px-6 py-16 text-center ">
           <h2 className="text-display-md">No sign-ups yet.</h2>
           <p className="mt-2 text-ink-muted">They’ll show up here as soon as someone joins through the website.</p>
         </div>
@@ -118,14 +118,14 @@ function Shell({ count, search, emails = [], children }: { count?: number; searc
             <a
               href={`/admin/signups.csv?${new URLSearchParams(search)}`}
               download
-              className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-canvas transition-[scale] duration-300 ease-out-expo active:scale-[0.96]"
+              className="inline-flex items-center gap-2 bg-ink px-5 py-2.5 text-sm font-medium text-surface-1 transition-[scale] duration-300 ease-out-expo active:scale-[0.96]"
             >
               <DownloadSimple size={16} weight="bold" /> Download CSV
             </a>
           </div>
         )}
       </div>
-      <div className="mt-10 rounded-shell bg-white/[0.03] p-2 ring-1 ring-white/[0.08]">{children}</div>
+      <div className="mt-10 rounded-shell bg-surface-2/40 p-2 ring-1 ring-ink/10">{children}</div>
     </section>
   )
 }
@@ -186,7 +186,7 @@ function EmailComposer({ target, onClose }: { target: ComposeTarget | null; onCl
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-5" role="dialog" aria-modal="true" aria-label={`Email ${target.name}`}>
       <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 cursor-default bg-black/60 backdrop-blur-sm" />
-      <div className="relative w-full max-w-lg rounded-card bg-surface-1 p-6 shadow-2xl ring-1 ring-white/10">
+      <div className="relative w-full max-w-lg rounded-card bg-surface-1 p-6 ring-1 ring-ink/12">
         {sent ? (
           <div className="px-2 py-10 text-center">
             <Check size={40} weight="bold" className="mx-auto text-success" />
@@ -204,7 +204,7 @@ function EmailComposer({ target, onClose }: { target: ComposeTarget | null; onCl
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="rounded-full bg-white/[0.07] p-2 ring-1 ring-white/10 transition-colors duration-300 hover:bg-white/[0.12]"
+                className="bg-ink/6 p-2 ring-1 ring-ink/12 transition-colors duration-300 hover:bg-ink/10"
               >
                 <X size={14} weight="bold" />
               </button>
@@ -220,7 +220,7 @@ function EmailComposer({ target, onClose }: { target: ComposeTarget | null; onCl
                     setBody(s.body.replaceAll('[Company]', target.name.split(' ')[0] ? target.name : '[Company]'))
                   }
                 }}
-                className="w-full rounded-xl bg-white/[0.05] px-4 py-3 text-sm text-ink ring-1 ring-white/10 transition-[box-shadow] duration-300 focus:ring-white/25 focus:outline-none"
+                className="w-full rounded-xl bg-surface-1 px-4 py-3 text-sm text-ink ring-1 ring-ink/12 transition-[box-shadow] duration-300 focus:ring-ink/25 focus:outline-none"
                 aria-label="Start from a proven outreach template"
               >
                 <option value="">Start from scratch…</option>
@@ -237,7 +237,7 @@ function EmailComposer({ target, onClose }: { target: ComposeTarget | null; onCl
                 placeholder="Subject"
                 maxLength={200}
                 required
-                className="w-full rounded-xl bg-white/[0.05] px-4 py-3 text-sm text-ink ring-1 ring-white/10 transition-[box-shadow] duration-300 placeholder:text-ink-muted/60 focus:ring-white/25 focus:outline-none"
+                className="w-full rounded-xl bg-surface-1 px-4 py-3 text-sm text-ink ring-1 ring-ink/12 transition-[box-shadow] duration-300 placeholder:text-ink-muted/60 focus:ring-ink/25 focus:outline-none"
               />
               <textarea
                 value={body}
@@ -246,7 +246,7 @@ function EmailComposer({ target, onClose }: { target: ComposeTarget | null; onCl
                 rows={10}
                 maxLength={5000}
                 required
-                className="w-full resize-y rounded-xl bg-white/[0.05] px-4 py-3 text-sm text-ink ring-1 ring-white/10 transition-[box-shadow] duration-300 placeholder:text-ink-muted/60 focus:ring-white/25 focus:outline-none"
+                className="w-full resize-y rounded-xl bg-surface-1 px-4 py-3 text-sm text-ink ring-1 ring-ink/12 transition-[box-shadow] duration-300 placeholder:text-ink-muted/60 focus:ring-ink/25 focus:outline-none"
               />
               <p className="text-xs text-ink-muted">
                 Sent as plain text — best reply rates come from under 90 words, a personalised first line, and one question at the end.
@@ -257,14 +257,14 @@ function EmailComposer({ target, onClose }: { target: ComposeTarget | null; onCl
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-full bg-white/[0.07] px-5 py-2.5 text-sm font-medium ring-1 ring-white/10 transition-[background-color,scale] duration-300 ease-out-expo hover:bg-white/[0.12] active:scale-[0.96]"
+                className="bg-ink/6 px-5 py-2.5 text-sm font-medium ring-1 ring-ink/12 transition-[background-color,scale] duration-300 ease-out-expo hover:bg-ink/10 active:scale-[0.96]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={sending}
-                className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-canvas transition-[scale] duration-300 ease-out-expo active:scale-[0.96] disabled:opacity-50"
+                className="inline-flex items-center gap-2 bg-ink px-5 py-2.5 text-sm font-medium text-surface-1 transition-[scale] duration-300 ease-out-expo active:scale-[0.96] disabled:opacity-50"
               >
                 <PaperPlaneTilt size={16} weight="bold" />
                 <span aria-live="polite">{sending ? 'Sending…' : 'Send'}</span>
@@ -311,7 +311,7 @@ function CopyEmails({ emails }: { emails: string[] }) {
       type="button"
       onClick={copy}
       disabled={!emails.length}
-      className="inline-flex items-center gap-2 rounded-full bg-white/[0.07] px-5 py-2.5 text-sm font-medium ring-1 ring-white/10 transition-[background-color,scale] duration-300 ease-out-expo hover:bg-white/[0.12] active:scale-[0.96] disabled:opacity-50"
+      className="inline-flex items-center gap-2 bg-ink/6 px-5 py-2.5 text-sm font-medium ring-1 ring-ink/12 transition-[background-color,scale] duration-300 ease-out-expo hover:bg-ink/10 active:scale-[0.96] disabled:opacity-50"
     >
       {copied ? <Check size={16} weight="bold" className="text-success" /> : <Copy size={16} />}
       <span aria-live="polite">{copied ? `Copied ${emails.length} emails` : 'Copy all emails'}</span>
@@ -324,7 +324,7 @@ function AdminError({ error }: ErrorComponentProps) {
     <Shell>
       <div className="rounded-card bg-surface-1 px-6 py-16 text-center">
         <p className="text-lg">{error instanceof Error ? error.message : 'Something went wrong.'}</p>
-        <button type="button" onClick={() => location.reload()} className="mt-6 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-canvas">
+        <button type="button" onClick={() => location.reload()} className="mt-6 bg-ink px-5 py-2.5 text-sm font-medium text-surface-1">
           Reload
         </button>
       </div>
