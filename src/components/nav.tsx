@@ -14,11 +14,10 @@ const links = [
 export function Logo() {
   return (
     <span className="flex items-center gap-2.5">
-      <span aria-hidden className="relative size-7 overflow-hidden rounded-[9px]">
-        <span className="absolute -inset-1/2 animate-spin-slow bg-[conic-gradient(var(--color-coral),var(--color-magenta),var(--color-violet),var(--color-orange),var(--color-coral))]" />
-        <span className="absolute inset-[7px] rounded-full bg-canvas" />
+      <span aria-hidden className="grid size-7 place-items-center bg-accent">
+        <span className="size-2.5 bg-surface-1" />
       </span>
-      <span className="font-display text-[17px] font-semibold tracking-[-0.03em]">{site.name}</span>
+      <span className="font-display text-[17px] font-bold tracking-[-0.03em]">{site.name}</span>
     </span>
   )
 }
@@ -29,9 +28,8 @@ export function Nav() {
   const [hovered, setHovered] = useState<string | null>(null)
   const { scrollY } = useScroll()
 
-  // Slide away while reading down, come back on any upward scroll.
   useMotionValueEvent(scrollY, 'change', (y) => {
-    setHidden(y > (scrollY.getPrevious() ?? 0) && y > 200)
+    setHidden(y > (scrollY.getPrevious() ?? 0) && y > 180)
   })
 
   useEffect(() => {
@@ -48,26 +46,23 @@ export function Nav() {
   return (
     <>
       <motion.header
-        className="site-nav fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4 md:pt-5"
+        className="site-nav fixed inset-x-0 top-0 z-50 border-b border-ink/10 bg-canvas/85 backdrop-blur-md"
         animate={{ y: hidden && !open ? -110 : 0 }}
-        transition={{ duration: 0.6, ease: easeOutExpo }}
+        transition={{ duration: 0.55, ease: easeOutExpo }}
       >
-        <nav
-          aria-label="Main"
-          className="flex h-14 w-full max-w-5xl items-center justify-between gap-6 rounded-full bg-canvas/60 pr-2 pl-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_10px_40px_-12px_rgb(0_0_0/0.8)] ring-1 ring-white/10 backdrop-blur-xl md:w-auto"
-        >
+        <nav aria-label="Main" className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-6 px-5 md:px-8">
           <Link to="/" aria-label={`${site.name} home`} onClick={() => setOpen(false)}>
             <Logo />
           </Link>
 
-          <ul className="hidden items-center md:flex" onPointerLeave={() => setHovered(null)}>
+          <ul className="hidden items-center gap-1 md:flex" onPointerLeave={() => setHovered(null)}>
             {links.map((l) => (
               <li key={l.label} className="relative">
                 <Link
                   to={l.to}
                   hash={'hash' in l ? l.hash : undefined}
                   onPointerEnter={() => setHovered(l.label)}
-                  className="relative z-10 block rounded-full px-4 py-2 text-sm text-ink-muted transition-colors duration-300 hover:text-ink data-[status=active]:text-ink"
+                  className="relative z-10 block px-3.5 py-2 font-display text-sm font-semibold tracking-[-0.01em] text-ink-muted transition-colors duration-300 hover:text-ink data-[status=active]:text-ink"
                   activeOptions={{ includeHash: true }}
                 >
                   {l.label}
@@ -75,8 +70,8 @@ export function Nav() {
                 {hovered === l.label && (
                   <motion.span
                     layoutId="nav-hover"
-                    className="absolute inset-0 rounded-full bg-white/[0.07]"
-                    transition={{ type: 'spring', stiffness: 400, damping: 34 }}
+                    className="absolute inset-x-1 inset-y-1 bg-ink/[0.06]"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                   />
                 )}
               </li>
@@ -84,24 +79,24 @@ export function Nav() {
           </ul>
 
           <div className="hidden md:block">
-            <Cta to="/join" className="py-1! pl-5! text-sm!">
+            <Cta to="/join" className="py-2! px-4! text-sm!">
               Join the community
             </Cta>
           </div>
 
           <button
             type="button"
-            className="relative grid size-10 place-items-center rounded-full bg-white/[0.07] md:hidden"
+            className="relative grid size-10 place-items-center bg-ink/5 md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
             onClick={() => setOpen((o) => !o)}
           >
             <span
-              className={`absolute h-[1.5px] w-4 rounded-full bg-ink transition-transform duration-500 ease-spring ${open ? 'rotate-45' : '-translate-y-[3.5px]'}`}
+              className={`absolute h-[1.5px] w-4 bg-ink transition-transform duration-500 ease-spring ${open ? 'rotate-45' : '-translate-y-[3.5px]'}`}
             />
             <span
-              className={`absolute h-[1.5px] w-4 rounded-full bg-ink transition-transform duration-500 ease-spring ${open ? '-rotate-45' : 'translate-y-[3.5px]'}`}
+              className={`absolute h-[1.5px] w-4 bg-ink transition-transform duration-500 ease-spring ${open ? '-rotate-45' : 'translate-y-[3.5px]'}`}
             />
           </button>
         </nav>
@@ -114,25 +109,25 @@ export function Nav() {
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-canvas/85 px-6 pt-28 pb-10 backdrop-blur-2xl md:hidden"
+            className="fixed inset-0 z-40 flex flex-col justify-between bg-canvas/95 px-6 pt-24 pb-10 backdrop-blur-xl md:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.3 } }}
+            exit={{ opacity: 0, transition: { duration: 0.25 } }}
           >
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-1">
               {[{ label: 'Home', to: '/' as const }, ...links, { label: 'Join the community', to: '/join' as const }].map((l, i) => (
                 <motion.li
                   key={l.label}
-                  initial={{ opacity: 0, y: 48 }}
+                  initial={{ opacity: 0, y: 36 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 16 }}
-                  transition={{ duration: 0.7, delay: 0.06 + i * 0.06, ease: easeOutExpo }}
+                  exit={{ opacity: 0, y: 12 }}
+                  transition={{ duration: 0.6, delay: 0.05 + i * 0.05, ease: easeOutExpo }}
                 >
                   <Link
                     to={l.to}
                     hash={'hash' in l ? l.hash : undefined}
                     onClick={() => setOpen(false)}
-                    className="block py-1 font-display text-[2.6rem] leading-tight font-semibold tracking-[-0.04em]"
+                    className="block py-1.5 font-display text-[2.35rem] leading-tight font-bold tracking-[-0.04em]"
                   >
                     {l.label}
                   </Link>
@@ -143,7 +138,7 @@ export function Nav() {
               href={`mailto:${site.email}`}
               className="text-ink-muted"
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { delay: 0.4 } }}
+              animate={{ opacity: 1, transition: { delay: 0.35 } }}
             >
               {site.email}
             </motion.a>

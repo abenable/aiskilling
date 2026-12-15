@@ -1,11 +1,10 @@
-import { ArrowUpRight, CalendarBlank, MapPin } from '@phosphor-icons/react'
+import { ArrowRight, CalendarBlank, MapPin } from '@phosphor-icons/react'
 import { Await, Link } from '@tanstack/react-router'
 import { motion } from 'motion/react'
 import { activities, site } from '#/content'
 import type { EventItem } from '#/lib/schemas'
 import { Cta, Reveal, easeOutExpo } from './motion'
 
-// Dates are shown as written in D1 (venue-local wall time), identically on server and client.
 function when(startsAt: string) {
   const [date, time = '00:00'] = startsAt.split('T')
   const [y, m, d] = date.split('-').map(Number)
@@ -15,14 +14,13 @@ function when(startsAt: string) {
   return { day: f({ day: 'numeric' }), month: f({ month: 'short' }), weekday: f({ weekday: 'long' }), time: f({ hour: 'numeric', minute: '2-digit' }) }
 }
 
-/** Streams in after the page shell: the promise comes un-awaited from the route loader. */
 export function Upcoming({ events, title = 'Upcoming sessions' }: { events: Promise<EventItem[]>; title?: string }) {
   return (
-    <section id="upcoming" className="mx-auto max-w-7xl px-5 py-24 md:px-8 md:py-32">
+    <section id="upcoming" className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-28">
       <Reveal>
         <h2 className="text-display-lg">{title}</h2>
       </Reveal>
-      <div className="mt-12">
+      <div className="mt-10">
         <Await promise={events} fallback={<Skeleton />}>
           {(list) => (list.length ? <List events={list} /> : <Empty />)}
         </Await>
@@ -31,7 +29,6 @@ export function Upcoming({ events, title = 'Upcoming sessions' }: { events: Prom
   )
 }
 
-/** Event structured data so sessions can appear as event listings in Google. */
 function eventsJsonLd(events: EventItem[]) {
   const json = events.map((e) => ({
     '@context': 'https://schema.org',
@@ -49,7 +46,6 @@ function eventsJsonLd(events: EventItem[]) {
     url: e.url ?? `${site.url}/activities/${e.kind}`,
     organizer: { '@type': 'Organization', name: site.name, url: site.url },
   }))
-  // Escape "<" so text from the database can never close the script tag.
   return JSON.stringify(json).replace(/</g, '\\u003c')
 }
 
@@ -57,29 +53,29 @@ function List({ events }: { events: EventItem[] }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: eventsJsonLd(events) }} />
-      <ul className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
+      <ul className="divide-y divide-ink/10 border-y border-ink/10">
         {events.map((e, i) => {
           const w = when(e.startsAt)
           const activity = activities.find((a) => a.slug === e.kind)
           return (
             <motion.li
               key={e.id}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: i * 0.07, ease: easeOutExpo }}
-              className="group grid grid-cols-[4.5rem_1fr] items-center gap-x-6 gap-y-3 py-6 md:grid-cols-[6rem_1fr_auto]"
+              transition={{ duration: 0.65, delay: i * 0.06, ease: easeOutExpo }}
+              className="group grid grid-cols-[4.5rem_1fr] items-center gap-x-5 gap-y-3 py-6 md:grid-cols-[6rem_1fr_auto]"
             >
               <div className={`tone-${activity?.tone ?? 'blue'} text-center`}>
-                <p className="font-display text-5xl leading-none font-semibold tracking-tight" style={{ color: 'var(--tone-a)' }}>
+                <p className="font-display text-5xl leading-none font-bold tracking-tight" style={{ color: 'var(--tone-a)' }}>
                   {w.day}
                 </p>
-                <p className="mt-1 text-sm text-ink-muted uppercase">{w.month}</p>
+                <p className="mt-1 font-display text-xs font-semibold tracking-[0.08em] text-ink-muted uppercase">{w.month}</p>
               </div>
               <div>
                 <p className="text-sm text-ink-faint">
                   {activity?.short ?? e.kind} · {w.weekday}, {w.time}
                 </p>
-                <h3 className="mt-1 font-display text-2xl font-semibold tracking-[-0.02em]">{e.title}</h3>
+                <h3 className="mt-1 font-display text-2xl font-bold tracking-[-0.02em]">{e.title}</h3>
                 <p className="mt-1.5 flex items-center gap-1.5 text-ink-muted">
                   <MapPin size={16} /> {e.location}
                 </p>
@@ -91,17 +87,17 @@ function List({ events }: { events: EventItem[] }) {
                     href={e.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-white/[0.07] px-5 py-2.5 text-sm font-medium transition-colors hover:bg-white/[0.12]"
+                    className="inline-flex items-center gap-2 bg-ink px-4 py-2.5 font-display text-sm font-semibold text-surface-1 transition-colors hover:bg-accent"
                   >
-                    Reserve a seat <ArrowUpRight size={14} weight="bold" />
+                    Reserve a seat <ArrowRight size={14} weight="bold" />
                   </a>
                 ) : (
                   <Link
                     to="/join"
                     search={{ interest: e.kind }}
-                    className="inline-flex items-center gap-2 rounded-full bg-white/[0.07] px-5 py-2.5 text-sm font-medium transition-colors hover:bg-white/[0.12]"
+                    className="inline-flex items-center gap-2 bg-ink px-4 py-2.5 font-display text-sm font-semibold text-surface-1 transition-colors hover:bg-accent"
                   >
-                    Reserve a seat <ArrowUpRight size={14} weight="bold" />
+                    Reserve a seat <ArrowRight size={14} weight="bold" />
                   </Link>
                 )}
               </div>
@@ -116,19 +112,20 @@ function List({ events }: { events: EventItem[] }) {
 function Empty() {
   return (
     <Reveal>
-      <div className="atmosphere tone-blue grid gap-8 rounded-shell px-6 py-14 md:grid-cols-[auto_1fr_auto] md:items-center md:px-12">
-        <span className="blob blob-a opacity-50" />
-        <span className="blob blob-b opacity-40" />
-        <span className="grid size-16 place-items-center rounded-full bg-white/10 ring-1 ring-white/15">
-          <CalendarBlank size={28} />
+      <div className="relative isolate grid gap-8 overflow-hidden bg-ink px-6 py-12 text-surface-1 md:grid-cols-[auto_1fr_auto] md:items-center md:px-10">
+        <span className="studio-wash tone-blue" />
+        <span className="grid size-14 place-items-center bg-surface-1/10">
+          <CalendarBlank size={26} />
         </span>
         <div>
           <h3 className="text-display-md">New dates are on the way.</h3>
-          <p className="mt-2 max-w-xl text-ink-muted">
+          <p className="mt-2 max-w-xl text-surface-1/70">
             Join the community and you’ll hear as soon as the next session is announced.
           </p>
         </div>
-        <Cta to="/join">Join the community</Cta>
+        <Cta to="/join" variant="light">
+          Join the community
+        </Cta>
       </div>
     </Reveal>
   )
@@ -136,14 +133,14 @@ function Empty() {
 
 function Skeleton() {
   return (
-    <ul aria-busy="true" aria-label="Loading sessions" className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
+    <ul aria-busy="true" aria-label="Loading sessions" className="divide-y divide-ink/10 border-y border-ink/10">
       {[0, 1, 2].map((i) => (
-        <li key={i} className="grid grid-cols-[4.5rem_1fr] items-center gap-6 py-6 md:grid-cols-[6rem_1fr]">
-          <div className="mx-auto h-14 w-12 animate-pulse rounded-lg bg-white/[0.06]" />
+        <li key={i} className="grid grid-cols-[4.5rem_1fr] items-center gap-5 py-6 md:grid-cols-[6rem_1fr]">
+          <div className="mx-auto h-14 w-12 animate-pulse bg-ink/8" />
           <div className="space-y-3">
-            <div className="h-3 w-40 animate-pulse rounded bg-white/[0.06]" />
-            <div className="h-6 w-2/3 animate-pulse rounded bg-white/[0.08]" />
-            <div className="h-3 w-32 animate-pulse rounded bg-white/[0.06]" />
+            <div className="h-3 w-40 animate-pulse bg-ink/8" />
+            <div className="h-6 w-2/3 animate-pulse bg-ink/10" />
+            <div className="h-3 w-32 animate-pulse bg-ink/8" />
           </div>
         </li>
       ))}

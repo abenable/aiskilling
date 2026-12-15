@@ -1,14 +1,13 @@
-import { ArrowUpRight, FunnelSimpleX } from '@phosphor-icons/react'
+import { ArrowRight, FunnelSimpleX } from '@phosphor-icons/react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { AnimatePresence, motion } from 'motion/react'
 import { Words, easeOutExpo } from '#/components/motion'
 import { Upcoming } from '#/components/upcoming'
-import { activities, audiences, photo } from '#/content'
+import { activities, audiences, photo, site } from '#/content'
 import { activitiesSearch } from '#/lib/schemas'
 import { seo } from '#/lib/seo'
 import { getUpcoming } from '#/server/functions'
 
-// Filters live in the URL (?type=&audience=), validated by Zod; bad values fall back to "all".
 export const Route = createFileRoute('/activities/')({
   validateSearch: activitiesSearch,
   loaderDeps: ({ search }) => search,
@@ -34,19 +33,18 @@ function ActivitiesPage() {
 
   return (
     <>
-      <section className="atmosphere tone-violet bg-canvas! pt-36 pb-16 md:pt-44">
-        <span className="blob blob-a opacity-35" />
-        <span className="blob blob-b opacity-25" />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-linear-to-b from-transparent to-canvas" />
+      <section className="relative pt-28 pb-12 md:pt-36">
+        <span className="studio-wash tone-violet" />
         <div className="mx-auto max-w-7xl px-5 md:px-8">
-          <h1 className="text-display-xl">
+          <p className="font-display text-sm font-semibold tracking-[0.14em] text-accent uppercase">{site.name}</p>
+          <h1 className="mt-3 text-display-xl">
             <Words text="Ways to learn" />
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-ink-muted animate-[fade-up_1s_var(--ease-out-expo)_0.3s_both]">
+          <p className="mt-5 max-w-xl text-lg text-ink-muted animate-[fade-up_1s_var(--ease-out-expo)_0.25s_both]">
             Workshops, meetups, bootcamps and more. Filter by format or by who it’s for.
           </p>
 
-          <div className="mt-12 space-y-4 animate-[fade-up_1s_var(--ease-out-expo)_0.45s_both]">
+          <div className="mt-10 space-y-3.5 animate-[fade-up_1s_var(--ease-out-expo)_0.4s_both]">
             <ChipGroup
               label="Format"
               group="type"
@@ -66,47 +64,41 @@ function ActivitiesPage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-5 pb-8 md:px-8">
-        <p aria-live="polite" className="mb-6 text-sm text-ink-faint">
+        <p aria-live="polite" className="mb-5 text-sm text-ink-faint">
           {items.length} {items.length === 1 ? 'format' : 'formats'}
         </p>
-        <motion.ul layout className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <motion.ul layout className="divide-y divide-ink/10 border-y border-ink/10">
           <AnimatePresence mode="popLayout" initial={false}>
             {items.map((a, i) => (
               <motion.li
                 key={a.slug}
                 layout
-                initial={{ opacity: 0, y: 24, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.25 } }}
-                transition={{ duration: 0.6, delay: i * 0.04, ease: easeOutExpo }}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, transition: { duration: 0.2 } }}
+                transition={{ duration: 0.55, delay: i * 0.04, ease: easeOutExpo }}
               >
                 <Link
                   to="/activities/$slug"
                   params={{ slug: a.slug }}
-                  className={`tone-${a.tone} group block h-full rounded-shell bg-white/[0.03] p-2 ring-1 ring-white/[0.08] transition-colors duration-500 hover:bg-white/[0.06]`}
+                  className={`tone-${a.tone} group grid items-center gap-5 py-5 md:grid-cols-[minmax(0,12rem)_1fr_auto] md:gap-8`}
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-card">
+                  <div className="relative aspect-[16/10] overflow-hidden md:aspect-[4/3]">
                     <img
                       {...photo(a.slug)}
-                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      sizes="(min-width: 768px) 12rem, 100vw"
                       alt=""
                       loading="lazy"
-                      className="img-outline size-full object-cover transition-transform duration-1000 ease-out-expo group-hover:scale-105"
-                    />
-                    <div
-                      className="absolute inset-0 opacity-0 mix-blend-color transition-opacity duration-700 group-hover:opacity-40"
-                      style={{ background: 'linear-gradient(to top, var(--tone-a), transparent)' }}
+                      className="size-full object-cover transition-transform duration-1000 ease-out-expo group-hover:scale-105"
                     />
                   </div>
-                  <div className="flex items-start justify-between gap-4 p-5">
-                    <div>
-                      <h2 className="font-display text-2xl font-semibold tracking-[-0.03em]">{a.name}</h2>
-                      <p className="mt-1.5 text-ink-muted">{a.tagline}</p>
-                    </div>
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/[0.07] transition-transform duration-500 ease-spring group-hover:rotate-45">
-                      <ArrowUpRight size={16} weight="bold" />
-                    </span>
+                  <div>
+                    <h2 className="font-display text-2xl font-bold tracking-[-0.03em]">{a.name}</h2>
+                    <p className="mt-1.5 text-ink-muted">{a.tagline}</p>
                   </div>
+                  <span className="hidden size-11 place-items-center bg-ink text-surface-1 transition-colors duration-300 group-hover:bg-accent md:grid">
+                    <ArrowRight size={18} weight="bold" />
+                  </span>
                 </Link>
               </motion.li>
             ))}
@@ -115,18 +107,18 @@ function ActivitiesPage() {
 
         {items.length === 0 && (
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            className="grid place-items-center rounded-shell bg-surface-1 px-6 py-20 text-center ring-1 ring-white/[0.08]"
+            className="grid place-items-center px-6 py-16 text-center panel"
           >
-            <FunnelSimpleX size={32} className="text-ink-muted" />
+            <FunnelSimpleX size={28} className="text-ink-muted" />
             <h2 className="mt-4 text-display-md">No format matches both filters.</h2>
             <p className="mt-2 text-ink-muted">Try another combination, or see everything we run.</p>
             <Link
               to="/activities"
               resetScroll={false}
               viewTransition={false}
-              className="mt-6 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-canvas transition-transform active:scale-[0.96]"
+              className="mt-6 bg-ink px-5 py-2.5 font-display text-sm font-semibold text-surface-1 transition-transform active:scale-[0.98]"
             >
               Clear filters
             </Link>
@@ -155,7 +147,7 @@ function ChipGroup<K extends 'type' | 'audience'>({
   const all = [{ value: undefined, label: allLabel }, ...options]
   return (
     <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
-      <span className="w-12 text-sm text-ink-faint">{label}</span>
+      <span className="w-14 font-display text-xs font-semibold tracking-[0.08em] text-ink-faint uppercase">{label}</span>
       {all.map((o) => {
         const on = current === o.value
         return (
@@ -166,12 +158,12 @@ function ChipGroup<K extends 'type' | 'audience'>({
             resetScroll={false}
             viewTransition={false}
             aria-current={on ? 'true' : undefined}
-            className={`relative rounded-full px-4 py-2 text-sm transition-colors duration-300 ${on ? 'text-canvas' : 'text-ink-muted ring-1 ring-white/10 hover:text-ink hover:ring-white/25'}`}
+            className={`relative px-3.5 py-2 font-display text-sm font-semibold transition-colors duration-300 ${on ? 'text-surface-1' : 'text-ink-muted ring-1 ring-ink/12 hover:text-ink hover:ring-ink/25'}`}
           >
             {on && (
               <motion.span
                 layoutId={`chip-${group}`}
-                className="absolute inset-0 rounded-full bg-ink"
+                className="absolute inset-0 bg-ink"
                 transition={{ type: 'spring', stiffness: 380, damping: 32 }}
               />
             )}
